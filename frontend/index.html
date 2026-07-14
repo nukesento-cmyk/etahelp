@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>Kenya eTA Application</title>
+    <style>
+      /* ============ CUSTOM STYLES ============ */
+      
+      /* Step Backgrounds */
+      .step-background {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 0;
+        background-size: cover;
+        background-position: center;
+        transition: opacity 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+        opacity: 0;
+        pointer-events: none;
+      }
+      
+      .step-background.active {
+        opacity: 1;
+      }
+      
+      .step-background::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, 
+          rgba(10, 10, 15, 0.92) 0%,
+          rgba(10, 10, 15, 0.5) 40%,
+          rgba(10, 10, 15, 0.7) 100%
+        );
+      }
+
+      /* Fixed Header */
+      .fixed-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(10, 10, 15, 0.95);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      /* Form Card - 30% Opacity with Black Background */
+      .form-card {
+        background: rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(20px);
+        border: 2px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        transition: all 0.3s ease;
+      }
+
+      .form-card:hover {
+        background: rgba(0, 0, 0, 0.35);
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+
+      /* Step Header */
+      .step-header {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 32px;
+        min-height: 140px;
+      }
+
+      .step-header-image {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        transition: transform 0.7s;
+        filter: blur(2px) brightness(0.4) saturate(0.7);
+        transform: scale(1.05);
+      }
+
+      .step-header:hover .step-header-image {
+        transform: scale(1.08);
+        filter: blur(1px) brightness(0.5) saturate(0.9);
+      }
+
+      .step-header-content {
+        position: relative;
+        z-index: 10;
+        padding: 24px 32px;
+        background: linear-gradient(135deg, 
+          rgba(0, 0, 0, 0.85) 0%,
+          rgba(0, 0, 0, 0.3) 60%,
+          rgba(0, 0, 0, 0.6) 100%
+        );
+      }
+
+      .step-header-content h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        background: linear-gradient(135deg, #4ADE80 0%, #22D3EE 50%, #A78BFA 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .step-header-content p {
+        color: #b0b0c8;
+        font-size: 0.875rem;
+      }
+
+      .step-header-icon {
+        font-size: 2.5rem;
+        margin-bottom: 8px;
+        filter: drop-shadow(0 2px 20px rgba(0,0,0,0.5));
+      }
+
+      /* ============ INPUT FIELDS ============ */
+      .input-group {
+        margin-bottom: 4px;
+      }
+
+      .input-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #c0c0d0;
+        margin-bottom: 6px;
+        letter-spacing: 0.025em;
+      }
+
+      .input-label.required::after {
+        content: '*';
+        color: #4ADE80;
+        margin-left: 4px;
+      }
+
+      .input-field {
+        width: 100%;
+        padding: 14px 20px;
+        background: rgba(26, 26, 46, 0.7);
+        border: 2px solid rgba(58, 58, 78, 0.6);
+        border-radius: 16px;
+        color: #e8e8f0;
+        transition: all 0.3s;
+        outline: none;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .input-field::placeholder {
+        color: #5a5a6a;
+      }
+
+      .input-field:hover {
+        border-color: rgba(74, 74, 94, 0.8);
+        background: rgba(26, 26, 46, 0.8);
+      }
+
+      .input-field:focus {
+        border-color: #4ADE80;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1), 0 4px 12px rgba(0, 0, 0, 0.3);
+        background: rgba(26, 26, 46, 0.9);
+      }
+
+      .input-field.error {
+        border-color: rgba(239, 68, 68, 0.6);
+      }
+
+      .input-field.error:focus {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+      }
+
+      .input-field.textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      .input-field.select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%238a8a9a' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 1rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+        padding-right: 3rem;
+        background-color: rgba(26, 26, 46, 0.7);
+      }
+
+      .input-field.select option {
+        background: #1a1a2e;
+        color: #e8e8f0;
+        padding: 8px 0;
+      }
+
+      /* ============ DARKER BUTTONS ============ */
+      .btn-primary {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #065f46, #047857);
+        color: white;
+        font-weight: 600;
+        padding: 14px 32px;
+        border-radius: 16px;
+        transition: all 0.3s;
+        box-shadow: 0 4px 20px rgba(4, 120, 87, 0.25);
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .btn-primary:hover {
+        box-shadow: 0 8px 32px rgba(4, 120, 87, 0.35);
+        transform: translateY(-2px) scale(1.02);
+        background: linear-gradient(135deg, #047857, #065f46);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-secondary {
+        background: rgba(26, 26, 46, 0.8);
+        border: 2px solid rgba(58, 58, 78, 0.6);
+        color: #e8e8f0;
+        font-weight: 600;
+        padding: 14px 32px;
+        border-radius: 16px;
+        transition: all 0.3s;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .btn-secondary:hover {
+        background: rgba(26, 26, 46, 0.9);
+        border-color: rgba(74, 74, 94, 0.8);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .btn-gold {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #b45309, #d97706);
+        color: white;
+        font-weight: 600;
+        padding: 14px 32px;
+        border-radius: 16px;
+        transition: all 0.3s;
+        box-shadow: 0 4px 20px rgba(217, 119, 6, 0.25);
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .btn-gold:hover {
+        box-shadow: 0 8px 32px rgba(217, 119, 6, 0.35);
+        transform: translateY(-2px) scale(1.02);
+        background: linear-gradient(135deg, #d97706, #b45309);
+      }
+
+      .btn-success {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #065f46, #0d9488);
+        color: white;
+        font-weight: 600;
+        padding: 14px 32px;
+        border-radius: 16px;
+        transition: all 0.3s;
+        box-shadow: 0 4px 20px rgba(13, 148, 136, 0.25);
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .btn-success:hover {
+        box-shadow: 0 8px 32px rgba(13, 148, 136, 0.35);
+        transform: translateY(-2px) scale(1.02);
+        background: linear-gradient(135deg, #0d9488, #065f46);
+      }
+
+      /* ============ RADIO CARDS ============ */
+      .radio-card {
+        position: relative;
+        background: rgba(26, 26, 46, 0.6);
+        border: 2px solid rgba(58, 58, 78, 0.6);
+        border-radius: 16px;
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .radio-card:hover {
+        border-color: rgba(74, 74, 94, 0.8);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        transform: translateY(-2px);
+        background: rgba(26, 26, 46, 0.8);
+      }
+
+      .radio-card.selected {
+        border-color: rgba(74, 222, 128, 0.6);
+        background: rgba(74, 222, 128, 0.08);
+        box-shadow: 0 4px 24px rgba(16, 185, 129, 0.15);
+        transform: scale(1.02);
+      }
+
+      .radio-card.selected.popular {
+        border-color: rgba(251, 191, 36, 0.6);
+        background: rgba(251, 191, 36, 0.08);
+        box-shadow: 0 4px 24px rgba(251, 191, 36, 0.15);
+      }
+
+      .radio-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+      }
+
+      .radio-card .check-mark {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4ADE80, #2DD4BF);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: scale(0);
+        transition: all 0.3s;
+        box-shadow: 0 2px 12px rgba(16, 185, 129, 0.3);
+      }
+
+      .radio-card.selected .check-mark {
+        transform: scale(1);
+      }
+
+      .radio-card .popular-badge {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, #b45309, #d97706);
+        color: white;
+        font-size: 10px;
+        padding: 2px 12px;
+        border-radius: 9999px;
+        font-weight: 700;
+        box-shadow: 0 2px 12px rgba(251, 191, 36, 0.3);
+        animation: pulse-gold 2s infinite;
+      }
+
+      /* ============ FILE UPLOAD ============ */
+      .file-upload {
+        border: 2px dashed rgba(58, 58, 78, 0.6);
+        border-radius: 16px;
+        padding: 32px;
+        transition: all 0.3s;
+        cursor: pointer;
+        background: rgba(26, 26, 46, 0.4);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .file-upload:hover {
+        border-color: rgba(74, 222, 128, 0.4);
+        background: rgba(74, 222, 128, 0.05);
+        transform: translateY(-2px);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.05);
+      }
+
+      .file-upload .file-icon {
+        margin-bottom: 12px;
+        color: #6EE7B7;
+      }
+
+      .file-upload .file-label {
+        color: #b0b0c8;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+
+      .file-upload .file-hint {
+        font-size: 0.75rem;
+        color: #4a4a5a;
+        margin-bottom: 8px;
+      }
+
+      .file-upload input[type="file"] {
+        width: 100%;
+        font-size: 0.875rem;
+        color: #b0b0c8;
+      }
+
+      .file-upload input[type="file"]::file-selector-button {
+        margin-right: 16px;
+        padding: 8px 16px;
+        border-radius: 12px;
+        border: none;
+        font-size: 0.875rem;
+        font-weight: 600;
+        background: rgba(74, 222, 128, 0.15);
+        color: #6EE7B7;
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+
+      .file-upload input[type="file"]::file-selector-button:hover {
+        background: rgba(74, 222, 128, 0.25);
+      }
+
+      /* ============ STEPS ============ */
+      .steps-container {
+        background: rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 16px;
+        padding: 16px;
+        margin-top: 12px;
+      }
+
+      .step-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+      }
+
+      .step-dot {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+        position: relative;
+        color: white;
+      }
+
+      .step-dot svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .step-dot.completed {
+        background: linear-gradient(135deg, #4ADE80, #2DD4BF);
+        box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+      }
+
+      .step-dot.active {
+        background: linear-gradient(135deg, #4ADE80, #7C3AED);
+        box-shadow: 0 4px 24px rgba(16, 185, 129, 0.4);
+        animation: pulse-dot 2s infinite;
+      }
+
+      .step-dot.inactive {
+        background: rgba(26, 26, 46, 0.6);
+        border: 2px solid rgba(58, 58, 78, 0.6);
+        color: #4a4a5a;
+      }
+
+      .step-dot.inactive svg {
+        stroke: #4a4a5a;
+      }
+
+      .step-line {
+        flex: 1;
+        height: 2px;
+        margin: 0 8px;
+        transition: all 0.3s;
+        border-radius: 9999px;
+      }
+
+      .step-line.completed {
+        background: linear-gradient(135deg, #4ADE80, #2DD4BF);
+      }
+
+      .step-line.active {
+        background: rgba(74, 222, 128, 0.3);
+      }
+
+      .step-line.inactive {
+        background: rgba(58, 58, 78, 0.6);
+      }
+
+      .step-label {
+        font-size: 0.75rem;
+        color: #4a4a5a;
+        margin-top: 8px;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .step-label.active {
+        color: #6EE7B7;
+        font-weight: 600;
+      }
+
+      .step-label .step-icon {
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .step-label .step-icon svg {
+        width: 16px;
+        height: 16px;
+        margin: 0 auto;
+        stroke: #4a4a5a;
+      }
+
+      .step-label.active .step-icon svg {
+        stroke: #6EE7B7;
+      }
+
+      /* ============ CARDS ============ */
+      .card-glass {
+        background: rgba(26, 26, 46, 0.5);
+        border: 2px solid rgba(58, 58, 78, 0.6);
+        border-radius: 16px;
+        padding: 24px;
+        transition: all 0.3s;
+      }
+
+      .card-glass:hover {
+        border-color: rgba(74, 74, 94, 0.8);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        background: rgba(26, 26, 46, 0.6);
+      }
+
+      .card-warm {
+        background: rgba(251, 191, 36, 0.05);
+        border: 2px solid rgba(251, 191, 36, 0.12);
+        border-radius: 16px;
+        padding: 24px;
+      }
+
+      .card-nature {
+        background: rgba(74, 222, 128, 0.05);
+        border: 2px solid rgba(74, 222, 128, 0.12);
+        border-radius: 16px;
+        padding: 24px;
+      }
+
+      /* ============ CHECKBOX ============ */
+      .checkbox-custom {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        background: rgba(26, 26, 46, 0.7);
+        border: 2px solid rgba(58, 58, 78, 0.6);
+        accent-color: #4ADE80;
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+
+      .checkbox-custom:checked {
+        background: #4ADE80;
+        border-color: #4ADE80;
+      }
+
+      /* ============ ERROR MESSAGES ============ */
+      .error-message {
+        color: #f87171;
+        font-size: 0.75rem;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .error-message::before {
+        content: '⚠';
+        color: #f87171;
+      }
+
+      /* ============ TEXT GRADIENTS ============ */
+      .text-gradient-kenya {
+        background: linear-gradient(135deg, #F59E0B, #F97316, #4ADE80);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      /* ============ ANIMATIONS ============ */
+      @keyframes pulse-dot {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+      }
+
+      @keyframes pulse-gold {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-fade-in-up {
+        animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      /* ============ RESPONSIVE ============ */
+      @media (max-width: 768px) {
+        .step-header-content {
+          padding: 16px 20px;
+        }
+        .step-header-content h2 {
+          font-size: 1.25rem;
+        }
+        .step-header-icon {
+          font-size: 2rem;
+        }
+        .step-dot {
+          width: 36px;
+          height: 36px;
+        }
+        .step-dot svg {
+          width: 16px;
+          height: 16px;
+        }
+        .step-label {
+          font-size: 0.625rem;
+        }
+        .fixed-header-content {
+          padding: 12px 16px;
+        }
+        .form-card {
+          padding: 16px;
+        }
+        .file-upload {
+          padding: 20px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .step-header {
+          min-height: 100px;
+        }
+        .step-dot {
+          width: 32px;
+          height: 32px;
+        }
+        .step-dot svg {
+          width: 14px;
+          height: 14px;
+        }
+        .btn-primary, .btn-secondary, .btn-gold, .btn-success {
+          padding: 10px 16px;
+          font-size: 0.875rem;
+        }
+        .radio-card {
+          padding: 12px;
+        }
+        .file-upload {
+          padding: 16px;
+        }
+      }
+
+
+      /* ============ GLOW EFFECTS ============ */
+
+/* Error Glow - Red */
+.input-field.error-glow {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.3), 0 0 60px rgba(239, 68, 68, 0.1) !important;
+  animation: errorPulse 0.5s ease 1;
+}
+
+.input-field.error-glow:focus {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 30px rgba(239, 68, 68, 0.4), 0 0 80px rgba(239, 68, 68, 0.15) !important;
+}
+
+/* Typing Glow - Blue */
+.input-field.typing-glow {
+  border-color: #60A5FA !important;
+  box-shadow: 0 0 20px rgba(96, 165, 250, 0.3), 0 0 60px rgba(96, 165, 250, 0.1) !important;
+}
+
+.input-field.typing-glow:focus {
+  border-color: #60A5FA !important;
+  box-shadow: 0 0 30px rgba(96, 165, 250, 0.4), 0 0 80px rgba(96, 165, 250, 0.15) !important;
+}
+
+/* Success Glow - Green */
+.input-field.success {
+  border-color: #4ADE80 !important;
+  box-shadow: 0 0 15px rgba(74, 222, 128, 0.15) !important;
+}
+
+/* Error Pulse Animation */
+@keyframes errorPulse {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.02); }
+  50% { transform: scale(1); }
+  75% { transform: scale(1.01); }
+  100% { transform: scale(1); }
+}
+
+/* Select Dropdown Glow */
+.input-field.select.error-glow {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.3), 0 0 60px rgba(239, 68, 68, 0.1) !important;
+}
+
+.input-field.select.typing-glow {
+  border-color: #60A5FA !important;
+  box-shadow: 0 0 20px rgba(96, 165, 250, 0.3), 0 0 60px rgba(96, 165, 250, 0.1) !important;
+}
+
+/* File Upload Glow */
+.file-upload.error-glow {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.2) !important;
+}
+
+.file-upload.typing-glow {
+  border-color: #60A5FA !important;
+  box-shadow: 0 0 20px rgba(96, 165, 250, 0.2) !important;
+}
+
+/* Radio Card Glow */
+.radio-card.error-glow {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.2) !important;
+}
+
+/* Progress Bar - Form Matching */
+.steps-container {
+  background: rgba(0, 0, 0, 0.2) !important;
+  backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.step-dot.inactive {
+  background: rgba(26, 26, 46, 0.4) !important;
+  border-color: rgba(58, 58, 78, 0.4) !important;
+}
+
+.step-line.inactive {
+  background: rgba(58, 58, 78, 0.3) !important;
+}
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

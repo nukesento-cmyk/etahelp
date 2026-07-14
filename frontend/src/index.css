@@ -1,0 +1,473 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: #5A5A8A;
+    --color-secondary: #346060;
+    --color-accent: #5A4A8A;
+    --color-background: #0A0A0F;
+    --color-text: #D4D4E0;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply bg-background-primary text-text-primary font-body antialiased;
+    background-image: radial-gradient(ellipse at 50% 0%, rgba(90, 90, 138, 0.08) 0%, transparent 50%);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background-secondary;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-primary-400/30 rounded-full hover:bg-primary-400/50;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-glass-background backdrop-blur-lg border border-glass-border;
+  }
+
+  .glass-hover {
+    @apply hover:bg-white/5 transition-all duration-300;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary-400 to-secondary-400 bg-clip-text text-transparent;
+  }
+
+  .gradient-bg {
+    @apply bg-gradient-to-r from-primary-400/20 via-secondary-400/20 to-accent-300/20;
+  }
+
+  .glow-gold {
+    box-shadow: 0 0 20px rgba(90, 90, 138, 0.3);
+  }
+
+  .glow-green {
+    box-shadow: 0 0 20px rgba(45, 138, 78, 0.3);
+  }
+
+  .glow-blue {
+    box-shadow: 0 0 20px rgba(45, 90, 138, 0.3);
+  }
+
+  .glow-red {
+    box-shadow: 0 0 20px rgba(138, 45, 45, 0.3);
+  }
+
+  .input-glass {
+    @apply w-full bg-glass-background border border-glass-border rounded-lg px-4 py-3 
+           text-text-primary placeholder-text-secondary 
+           focus:border-accent-300 focus:ring-2 focus:ring-accent-300/20 
+           transition-all duration-300 outline-none;
+  }
+
+  .input-error {
+    @apply border-error focus:border-error focus:ring-error/20;
+  }
+
+  .input-success {
+    @apply border-success focus:border-success focus:ring-success/20;
+  }
+
+  .btn-primary {
+    @apply bg-gradient-to-r from-primary-500 to-primary-700 text-white 
+           font-medium rounded-lg px-6 py-3 
+           hover:scale-105 hover:shadow-lg hover:shadow-primary-400/25 
+           transition-all duration-300;
+  }
+
+  .btn-secondary {
+    @apply glass text-text-primary font-medium rounded-lg px-6 py-3 
+           hover:bg-white/10 hover:scale-105 
+           transition-all duration-300;
+  }
+
+  .btn-success {
+    @apply bg-gradient-to-r from-success to-secondary-700 text-white 
+           font-medium rounded-lg px-6 py-3 
+           hover:scale-105 hover:shadow-lg hover:shadow-success/25 
+           transition-all duration-300;
+  }
+
+  .card-glass {
+    @apply glass rounded-xl p-6 hover:shadow-xl transition-all duration-300;
+  }
+
+  .section-padding {
+    @apply py-16 md:py-24;
+  }
+
+  .container-custom {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+
+@layer utilities {
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-pulse-slow {
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.6s ease-out forwards;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.8s ease-out forwards;
+  }
+
+  .text-shadow {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  .text-shadow-lg {
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+
+/* About Page specific styles */
+.team-avatar {
+  transition: all 0.3s ease;
+}
+
+.team-avatar:hover {
+  transform: scale(1.05);
+  border-color: #5A5A8A;
+}
+
+.timeline-dot {
+  position: relative;
+}
+
+.timeline-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% {
+    border-color: rgba(90, 90, 138, 0.2);
+    transform: scale(1);
+  }
+  50% {
+    border-color: rgba(90, 90, 138, 0.6);
+    transform: scale(1.1);
+  }
+}
+
+.stat-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.gradient-underline {
+  position: relative;
+}
+
+.gradient-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, #5A5A8A, #346060);
+  border-radius: 2px;
+}
+
+
+/* Contact Page specific styles */
+.contact-form-input {
+  transition: all 0.3s ease;
+}
+
+.contact-form-input:focus {
+  border-color: #5A4A8A;
+  box-shadow: 0 0 0 3px rgba(90, 74, 138, 0.1);
+}
+
+.contact-info-card {
+  transition: all 0.3s ease;
+}
+
+.contact-info-card:hover {
+  transform: translateX(4px);
+}
+
+.contact-social-icon {
+  transition: all 0.3s ease;
+}
+
+.contact-social-icon:hover {
+  transform: scale(1.1);
+  color: #5A5A8A;
+}
+
+.map-container {
+  filter: grayscale(0.2) contrast(1.1);
+}
+
+.map-container iframe {
+  filter: invert(0.85) hue-rotate(180deg);
+}
+
+@media (prefers-color-scheme: light) {
+  .map-container iframe {
+    filter: none;
+  }
+}
+
+/* FAQ Page specific styles */
+.faq-accordion {
+  transition: all 0.3s ease;
+}
+
+.faq-accordion:hover {
+  border-color: rgba(90, 90, 138, 0.3);
+}
+
+.faq-question {
+  transition: all 0.2s ease;
+}
+
+.faq-question:hover {
+  color: #5A5A8A;
+}
+
+.faq-answer {
+  line-height: 1.8;
+}
+
+.faq-category-badge {
+  transition: all 0.3s ease;
+}
+
+.faq-category-badge:hover {
+  transform: scale(1.05);
+}
+
+.faq-search-highlight {
+  background: rgba(90, 90, 138, 0.2);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+/* Keyboard shortcut */
+kbd {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Print styles */
+@media print {
+  .faq-accordion {
+    break-inside: avoid;
+  }
+}
+
+/* src/index.css - Colorful Animations */
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(5deg); }
+}
+
+@keyframes float-delayed {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-30px) rotate(-5deg); }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rainbow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.animate-gradient-shift {
+  animation: gradient-shift 8s ease infinite;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float-delayed 8s ease-in-out infinite;
+}
+
+.animate-slide-in {
+  animation: slide-in 0.5s ease-out forwards;
+  opacity: 0;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out forwards;
+  opacity: 0;
+}
+
+.animate-rainbow {
+  animation: rainbow 3s linear infinite;
+  background-size: 200% 200%;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+/* Scale transitions */
+.hover\:scale-102:hover {
+  transform: scale(1.02);
+}
+
+/* Glass morphism enhancements */
+.glass {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+
+
+/* src/index.css - How It Works specific animations */
+
+@keyframes progress {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes float-card {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
+}
+
+.animate-progress {
+  animation: progress 2s ease-in-out forwards;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255,255,255,0.05) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+.hover\:animate-float-card:hover {
+  animation: float-card 3s ease-in-out infinite;
+}
+
+/* Step transition */
+.step-enter {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.step-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: all 0.5s ease-out;
+}
+
+.step-exit {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.step-exit-active {
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all 0.5s ease-in;
+}
