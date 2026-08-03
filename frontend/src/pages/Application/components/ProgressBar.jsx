@@ -5,12 +5,12 @@ import { Check } from 'lucide-react';
 
 const ProgressBar = ({ currentStep, totalSteps }) => {
   const steps = [
-    { id: 1, label: 'Package' },
-    { id: 2, label: 'Personal' },
-    { id: 3, label: 'Travel' },
-    { id: 4, label: 'Accommodation' },
-    { id: 5, label: 'Documents' },
-    { id: 6, label: 'Review' },
+    { id: 1, label: 'Package', group: 'early' },
+    { id: 2, label: 'Personal', group: 'early' },
+    { id: 3, label: 'Travel', group: 'early' },
+    { id: 4, label: 'Accommodation', group: 'late' },
+    { id: 5, label: 'Documents', group: 'late' },
+    { id: 6, label: 'Review', group: 'late' },
   ];
 
   const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
@@ -36,19 +36,40 @@ const ProgressBar = ({ currentStep, totalSteps }) => {
       {/* Progress Bar Background */}
       <div className="h-1 bg-glass-background rounded-full overflow-hidden">
         <motion.div
-          className="h-full bg-gradient-to-r from-primary-400 to-secondary-400 rounded-full"
+          className="h-full rounded-full"
           initial={{ width: 0 }}
           animate={{ width: `${progress}%` }}
           transition={{ duration: 0.5 }}
+          style={{
+            background: `linear-gradient(to right, #60a5fa, #346060 40%, #F5A623 ${currentStep >= 4 ? '40%' : '0%'}, #CE1126 ${currentStep >= 5 ? '70%' : '0%'}, #5A4A8A)`,
+          }}
         />
       </div>
 
       {/* Step Dots */}
       <div className="flex justify-between mt-4 relative">
-        {steps.slice(0, totalSteps).map((step, index) => {
-          const isCompleted = index + 1 < currentStep;
-          const isActive = index + 1 === currentStep;
-          const isInactive = index + 1 > currentStep;
+        {steps.slice(0, totalSteps).map((step) => {
+          const isCompleted = step.id < currentStep;
+          const isActive = step.id === currentStep;
+          const isInactive = step.id > currentStep;
+          const isLate = step.group === 'late';
+
+          // Color mapping: early steps (1-3) use cool blue/teal, late steps (4-6) use warm amber/red
+          const earlyColors = {
+            completed: 'bg-gradient-to-br from-secondary-500 to-secondary-600 text-white shadow-lg shadow-secondary-500/30',
+            active: 'bg-gradient-to-r from-primary-400 to-secondary-400 text-white shadow-glow-gold',
+            inactive: 'glass border border-glass-background/50 text-text-secondary',
+            label: isActive ? 'text-text-primary' : 'text-text-secondary',
+          };
+
+          const lateColors = {
+            completed: 'bg-gradient-to-br from-eta-gold to-orange-500 text-white shadow-lg shadow-eta-gold/30',
+            active: 'bg-gradient-to-r from-eta-gold to-eta-red text-white shadow-[0_0_20px_rgba(245,166,35,0.4)]',
+            inactive: 'glass border border-glass-background/50 text-text-secondary',
+            label: isActive ? 'text-eta-gold' : 'text-text-secondary',
+          };
+
+          const colors = isLate ? lateColors : earlyColors;
 
           return (
             <div key={step.id} className="flex flex-col items-center">
@@ -61,13 +82,13 @@ const ProgressBar = ({ currentStep, totalSteps }) => {
                 `}>
                   {/* Main glass ring with glow */}
                   <div className="w-10 h-10 rounded-full border-[3px] border-white/60 shadow-[0_0_30px_rgba(255,255,255,0.25),inset_0_0_20px_rgba(255,255,255,0.15)]" />
-                  
+
                   {/* Secondary glass ring for depth */}
                   <div className="absolute inset-[-4px] rounded-full border-2 border-white/20 shadow-[0_0_40px_rgba(255,255,255,0.1)]" />
-                  
+
                   {/* Broken glass effect for completed steps */}
                   {isCompleted && (
-                    <svg 
+                    <svg
                       className="absolute inset-0 w-full h-full"
                       viewBox="0 0 100 100"
                       style={{ pointerEvents: 'none' }}
@@ -85,14 +106,14 @@ const ProgressBar = ({ currentStep, totalSteps }) => {
                           strokeLinecap="round"
                           initial={{ pathLength: 0, opacity: 0 }}
                           animate={{ pathLength: 1, opacity: 1 }}
-                          transition={{ 
-                            duration: 0.5, 
+                          transition={{
+                            duration: 0.5,
                             delay: i * 0.04,
                             ease: "easeOut"
                           }}
                         />
                       ))}
-                      
+
                       {/* Thinner secondary cracks */}
                       {generateCracks().slice(0, 4).map((crack, i) => (
                         <motion.line
@@ -106,14 +127,14 @@ const ProgressBar = ({ currentStep, totalSteps }) => {
                           strokeLinecap="round"
                           initial={{ pathLength: 0, opacity: 0 }}
                           animate={{ pathLength: 1, opacity: 1 }}
-                          transition={{ 
-                            duration: 0.3, 
+                          transition={{
+                            duration: 0.3,
                             delay: 0.3 + i * 0.05,
                             ease: "easeOut"
                           }}
                         />
                       ))}
-                      
+
                       {/* Glass shard fragments with more visibility */}
                       {[...Array(6)].map((_, i) => {
                         const points = [
@@ -134,7 +155,7 @@ const ProgressBar = ({ currentStep, totalSteps }) => {
                           />
                         );
                       })}
-                      
+
                       {/* Glowing shards for extra visibility */}
                       {[...Array(3)].map((_, i) => (
                         <motion.circle
@@ -157,9 +178,9 @@ const ProgressBar = ({ currentStep, totalSteps }) => {
                   className={`
                     w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold
                     transition-all duration-300 relative z-10
-                    ${isCompleted ? 'bg-gradient-to-br from-secondary-500 to-secondary-600 text-white shadow-lg shadow-secondary-500/30' : ''}
-                    ${isActive ? 'bg-gradient-to-r from-primary-400 to-secondary-400 text-white shadow-glow-gold' : ''}
-                    ${isInactive ? 'glass border border-glass-background/50 text-text-secondary' : ''}
+                    ${isCompleted ? colors.completed : ''}
+                    ${isActive ? colors.active : ''}
+                    ${isInactive ? colors.inactive : ''}
                   `}
                   animate={isActive ? { scale: [1, 1.1, 1] } : {}}
                   transition={{ duration: 1, repeat: Infinity }}
@@ -167,16 +188,33 @@ const ProgressBar = ({ currentStep, totalSteps }) => {
                   {isCompleted ? <Check className="w-5 h-5" /> : step.id}
                 </motion.div>
               </div>
+
+              {/* Step label — color-coded by group */}
               <span className={`
                 text-xs mt-2 font-medium transition-colors duration-300
-                ${isActive ? 'text-text-primary' : 'text-text-secondary'}
-                ${isCompleted ? 'text-white/80' : ''}
+                ${colors.label}
+                ${isLate && isActive ? 'text-eta-gold' : ''}
               `}>
                 {step.label}
               </span>
+
+              {/* Group divider — subtle vertical line between early and late steps */}
+              {step.id === 3 && (
+                <div className="absolute top-5 -right-4 w-px h-8 bg-glass-border/50" />
+              )}
             </div>
           );
         })}
+      </div>
+
+      {/* Group labels */}
+      <div className="flex justify-between mt-6 px-2">
+        <span className="text-[10px] uppercase tracking-wider text-primary-400/60 font-semibold">
+          Application
+        </span>
+        <span className="text-[10px] uppercase tracking-wider text-eta-gold/60 font-semibold">
+          Details & Review
+        </span>
       </div>
     </div>
   );

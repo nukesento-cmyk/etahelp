@@ -1,7 +1,7 @@
 // src/pages/Application/steps/Step1_Package.jsx
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Zap, Shield, Clock, Users, Headphones, FileCheck } from 'lucide-react';
+import { Check, Zap, Shield, Clock, Users, Headphones, FileCheck, Star } from 'lucide-react';
 
 const Step1_Package = ({ formData, updateFormData }) => {
   const packages = [
@@ -35,6 +35,7 @@ const Step1_Package = ({ formData, updateFormData }) => {
       icon: <Shield className="w-8 h-8" />,
       color: 'secondary',
       popular: true,
+      recommended: true,
     },
     {
       id: 'expedited',
@@ -89,6 +90,12 @@ const Step1_Package = ({ formData, updateFormData }) => {
         <p className="text-text-secondary mt-2">
           Select the service that best fits your travel needs
         </p>
+        <div className="mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary-400/10 border border-secondary-400/20">
+          <Star className="w-4 h-4 text-secondary-400 fill-secondary-400" />
+          <span className="text-sm font-medium text-secondary-400">
+            Most travelers choose <strong className="text-secondary-300">Done For You — $79</strong>
+          </span>
+        </div>
       </div>
 
       <motion.div
@@ -105,13 +112,30 @@ const Step1_Package = ({ formData, updateFormData }) => {
               key={pkg.id}
               variants={itemVariants}
               className={`
-                glass rounded-xl p-6 cursor-pointer transition-all duration-300
-                ${isSelected ? 'border-2 border-primary-400/50 shadow-glow-gold' : 'border border-glass-border'}
+                relative glass rounded-xl p-6 cursor-pointer transition-all duration-300
+                ${isSelected
+                  ? 'border-2 border-secondary-400/60 shadow-[0_0_40px_rgba(52,96,96,0.3),0_0_80px_rgba(52,96,96,0.1)] scale-[1.03]'
+                  : 'border border-glass-border hover:border-glass-border/60'
+                }
                 hover:scale-[1.02] hover:shadow-xl
               `}
               onClick={() => handleSelect(pkg.id)}
             >
-              {pkg.popular && (
+              {/* Selected glow border */}
+              {isSelected && (
+                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-secondary-400/5 via-transparent to-secondary-400/5 pointer-events-none" />
+              )}
+
+              {/* Recommended badge */}
+              {pkg.recommended && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-secondary-400 to-secondary-600 text-white px-4 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-secondary-400/30">
+                  <Star className="w-3 h-3 fill-white" />
+                  Recommended
+                </div>
+              )}
+
+              {/* Popular badge (non-recommended) */}
+              {pkg.popular && !pkg.recommended && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-primary-400 to-orange-500 text-white px-4 py-1 rounded-full text-sm font-bold">
                   🌟 Most Popular
                 </div>
@@ -119,13 +143,18 @@ const Step1_Package = ({ formData, updateFormData }) => {
 
               <div className="text-center mb-4">
                 <div className={`
-                  w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-3
-                  ${isSelected ? `bg-${pkg.color}-400/20 text-${pkg.color}-400` : 'text-text-secondary'}
+                  w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-3 transition-all duration-300
+                  ${isSelected
+                    ? `bg-secondary-400/20 text-secondary-400 shadow-lg shadow-secondary-400/20`
+                    : 'text-text-secondary'
+                  }
                 `}>
                   {pkg.icon}
                 </div>
                 <h3 className="text-xl font-bold text-text-primary">{pkg.name}</h3>
-                <div className="text-3xl font-bold gradient-text mt-2">{pkg.price}</div>
+                <div className={`text-3xl font-bold mt-2 transition-colors duration-300 ${isSelected ? 'text-secondary-400' : 'gradient-text'}`}>
+                  {pkg.price}
+                </div>
                 <p className="text-text-secondary text-sm mt-2">{pkg.description}</p>
               </div>
 
@@ -140,10 +169,25 @@ const Step1_Package = ({ formData, updateFormData }) => {
                 ))}
               </div>
 
-              <div className={`
-                w-4 h-4 rounded-full border-2 mx-auto transition-all duration-300
-                ${isSelected ? 'border-primary-400 bg-primary-400' : 'border-glass-border'}
-              `} />
+              {/* Selected indicator — prominent radio */}
+              <div className="flex items-center justify-center pt-2">
+                <div className={`
+                  flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-300
+                  ${isSelected
+                    ? 'bg-secondary-400/15 text-secondary-400 border border-secondary-400/30'
+                    : 'bg-transparent text-text-secondary border border-transparent'
+                  }
+                `}>
+                  {isSelected ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      Selected
+                    </>
+                  ) : (
+                    'Select package'
+                  )}
+                </div>
+              </div>
             </motion.div>
           );
         })}

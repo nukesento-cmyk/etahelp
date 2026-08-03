@@ -13,6 +13,7 @@ import Step3_Travel from './steps/Step3_Travel';
 import Step4_Accommodation from './steps/Step4_Accommodation';
 import Step5_Documents from './steps/Step5_Documents';
 import Step6_Review from './steps/Step6_Review';
+import { FormCard } from '../../components/forms/FormCard';
 import { IconLoader } from '../../components/icons';
 import toast from 'react-hot-toast';
 
@@ -74,16 +75,6 @@ const ApplicationPage = () => {
     }
   };
 
-  // Step-specific background images
-  const backgrounds = [
-    'bg-gradient-to-br from-primary-900/20 via-background-primary to-background-secondary',
-    'bg-gradient-to-br from-secondary-900/20 via-background-primary to-background-secondary',
-    'bg-gradient-to-br from-accent-900/20 via-background-primary to-background-secondary',
-    'bg-gradient-to-br from-orange-900/20 via-background-primary to-background-secondary',
-    'bg-gradient-to-br from-green-900/20 via-background-primary to-background-secondary',
-    'bg-gradient-to-br from-teal-900/20 via-background-primary to-background-secondary',
-  ];
-
   if (isSubmitting) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -99,11 +90,11 @@ const ApplicationPage = () => {
     <>
       <MetaTags page="apply" />
 
-      <div className={`min-h-screen py-8 md:py-12 ${backgrounds[currentStep - 1]}`}>
+      <div className="min-h-screen py-8 md:py-12 bg-gradient-to-br from-primary-900/10 via-background-primary to-background-secondary">
         <Container maxWidth="4xl">
-          <div className="glass rounded-2xl p-6 md:p-8 border border-glass-border">
+          <FormCard>
             {/* Header */}
-            <div className="text-center mb-8">
+            <div className="text-center mb-6">
               <h1 className="text-2xl md:text-3xl font-bold gradient-text mb-2">
                 Kenya eTA Application
               </h1>
@@ -145,18 +136,20 @@ const ApplicationPage = () => {
               isLastStep={currentStep === totalSteps}
               isValid={isValid}
             />
-          </div>
+          </FormCard>
 
           {/* Trust Badge */}
-          <div className="mt-6 text-center">
-            <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-text-secondary">
-              <span>🔒 Secure & Encrypted</span>
-              <span className="w-px h-4 bg-glass-border" />
-              <span>💳 Stripe & M-Pesa</span>
-              <span className="w-px h-4 bg-glass-border" />
-              <span>🛡️ 100% Confidential</span>
-              <span className="w-px h-4 bg-glass-border" />
-              <span>⏱️ 24/7 Support</span>
+          <div className="mt-6">
+            <div className="glass rounded-xl p-4 border border-glass-border">
+              <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-text-secondary">
+                <span>🔒 Secure & Encrypted</span>
+                <span className="w-px h-4 bg-glass-border" />
+                <span>💳 Stripe & M-Pesa</span>
+                <span className="w-px h-4 bg-glass-border" />
+                <span>🛡️ 100% Confidential</span>
+                <span className="w-px h-4 bg-glass-border" />
+                <span>⏱️ 24/7 Support</span>
+              </div>
             </div>
           </div>
         </Container>

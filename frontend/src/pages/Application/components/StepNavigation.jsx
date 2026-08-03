@@ -24,7 +24,7 @@ const StepNavigation = ({
       <div className="flex items-center gap-3 w-full sm:w-auto">
         {currentStep > 1 && (
           <Button
-            variant="secondary"
+            variant="ghost"
             size="md"
             onClick={onBack}
             icon={<ArrowLeft className="w-4 h-4" />}
