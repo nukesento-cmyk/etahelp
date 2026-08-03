@@ -1,7 +1,7 @@
 // src/services/api.js
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'hhttps://etahelp.onrender.com';
+const API_URL = import.meta.env.VITE_API_URL || 'https://etahelp.onrender.com';
 
 const api = axios.create({
   baseURL: API_URL,
