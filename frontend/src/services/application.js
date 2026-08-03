@@ -41,7 +41,6 @@ export const applicationService = {
     }
   },
 
-  // Note: Removed duplicate track method
 
   getStatus: async (reference) => {
     try {

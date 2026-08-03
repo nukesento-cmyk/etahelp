@@ -56,19 +56,11 @@ export const adminService = {
     return response.data;
   },
 
-  // ============= ADDED: Settings Methods =============
-  
-  /**
-   * Get all settings
-   */
   getSettings: async () => {
     const response = await api.get('/api/admin/settings');
     return response.data;
   },
 
-  /**
-   * Update settings
-   */
   updateSettings: async (settings) => {
     // Remove sensitive fields if they're empty or not being changed
     const payload = { ...settings };
