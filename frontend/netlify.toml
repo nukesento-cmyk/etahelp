@@ -2,3 +2,6 @@
   base = "frontend"
   command = "npm run build"
   publish = "dist"
+
+[functions]
+  directory = "netlify/functions"  # Resolves to frontend/netlify/functions

@@ -44,6 +44,8 @@ app.add_middleware(
         "http://127.0.0.1:5173",
         "http://127.0.0.1:5174",
         "https://etahelp.vercel.app",
+        'https://etahelp.co.ke',
+
         Config.FRONTEND_URL,
     ],
     allow_credentials=True,
@@ -61,14 +63,14 @@ app.add_middleware(
 )
 
 # Add CORS headers to all responses (additional safety)
-@app.middleware("http")
-async def add_cors_headers(request, call_next):
-    response = await call_next(request)
-    response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Credentials"] = "true"
-    response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS, PATCH"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, Accept"
-    return response
+# @app.middleware("http")
+# async def add_cors_headers(request, call_next):
+#     response = await call_next(request)
+#     response.headers["Access-Control-Allow-Origin"] = "*"
+#     response.headers["Access-Control-Allow-Credentials"] = "true"
+#     response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS, PATCH"
+#     response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, Accept"
+#     return response
 
 # Serve uploaded files
 UPLOAD_DIR = "uploads"
